@@ -43,6 +43,12 @@ function Resolve-EbCommand {
     $cmd = Get-Command eb -ErrorAction SilentlyContinue
     if ($cmd) { return $cmd.Source }
 
+    $userScripts = python -c "import sysconfig; print(sysconfig.get_path('scripts', 'nt_user') or '')" 2>$null
+    if ($userScripts) {
+        $candidate = Join-Path $userScripts 'eb.exe'
+        if (Test-Path $candidate) { return $candidate }
+    }
+
     $userBase = python -c "import site; print(site.USER_BASE)" 2>$null
     if ($userBase) {
         $candidate = Join-Path $userBase 'Scripts\eb.exe'
